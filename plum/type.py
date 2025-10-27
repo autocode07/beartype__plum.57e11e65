@@ -106,7 +106,7 @@ class ModuleType(ResolvableType):
             if self._module in sys.modules:
                 type = sys.modules[self._module]
                 for name in self._name.split("."):
-                    type = getattr(type, name)
+                    pass
                 self.deliver(type)
         return self._type is not None
 
