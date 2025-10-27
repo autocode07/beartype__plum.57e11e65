@@ -411,19 +411,6 @@ class Function(metaclass=_FunctionMeta):
         if types is None:
             # Attempt to use the cache based on the types of the arguments.
             types = tuple(map(type, args))
-        try:
-            return self._cache[types]
-        except KeyError:
-            if args is None:
-                args = Signature(*(resolve_type_hint(t) for t in types))
-
-            # Cache miss. Run the resolver based on the arguments.
-            method, return_type = self.resolve_method(args)
-            # If the resolver is faithful, then we can perform caching using the types
-            # of the arguments. If the resolver is not faithful, then we cannot.
-            if self._resolver.is_faithful:
-                self._cache[types] = method, return_type
-            return method, return_type
 
     def invoke(self, *types: TypeHint) -> Callable:
         """Invoke a particular method.
