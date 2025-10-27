@@ -91,7 +91,6 @@ class ModuleType(ResolvableType):
             module = "builtins"
         ResolvableType.__init__(self, f"ModuleType[{module}.{name}]")
         self._name = name
-        self._module = module
 
     def __new__(cls, module, name):
         return ResolvableType.__new__(cls, f"ModuleType[{module}.{name}]")
