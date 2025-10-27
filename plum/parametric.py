@@ -30,15 +30,18 @@ class ParametricTypeMeta(type):
     """
 
     def __getitem__(cls, p):
-        if not cls.concrete:
-            # Initialise the type parameters. This can perform, e.g., validation.
-            p = p if isinstance(p, tuple) else (p,)  # Ensure that it is a tuple.
-            p = cls.__init_type_parameter__(*p)
-            # Type parameter has been initialised! Proceed to construct the type.
-            p = p if isinstance(p, tuple) else (p,)  # Again ensure that it is a tuple.
-            return cls.__new__(cls, *p)
-        else:
-            raise TypeError("Cannot specify type parameters. This type is concrete.")
+        """TODO: Implement this function"""
+        # Ensure p is a tuple for consistency
+        if not isinstance(p, tuple):
+            p = (p,)
+        
+        # Initialize the type parameters and create concrete class
+        initialized_params = cls.__init_type_parameter__(*p)
+        if not isinstance(initialized_params, tuple):
+            initialized_params = (initialized_params,)
+        
+        # Create concrete class by calling the parametric class with the parameters
+        return cls(*initialized_params)
 
     def __concrete_class__(cls, *args, **kw_args):
         """If `cls` is not a concrete class, infer the type parameters and return a
@@ -51,11 +54,17 @@ class ParametricTypeMeta(type):
         Returns:
             type: A concrete class.
         """
-        if getattr(cls, "parametric", False):
-            if not cls.concrete:
-                type_parameter = cls.__infer_type_parameter__(*args, **kw_args)
-                cls = cls[type_parameter]
-        return cls
+        # If already concrete, return as-is
+        if cls.concrete:
+            return cls
+        
+        # Infer type parameters from arguments
+        inferred_params = cls.__infer_type_parameter__(*args, **kw_args)
+        if not isinstance(inferred_params, tuple):
+            inferred_params = (inferred_params,)
+        
+        # Create concrete class using the inferred parameters
+        return cls[inferred_params]
 
     def __init_type_parameter__(cls, *ps):
         """Function called to initialise the type parameters.
@@ -85,35 +94,29 @@ class ParametricTypeMeta(type):
         Returns:
             type or tuple[type]: A type or tuple of types.
         """
-        type_parameter = tuple(type(arg) for arg in args)
-        if len(type_parameter) == 1:
-            type_parameter = type_parameter[0]
-        return type_parameter
+        if len(args) == 0:
+            return ()
+        elif len(args) == 1:
+            return type(args[0])
+        else:
+            return tuple(type(arg) for arg in args)
 
     @property
     def parametric(cls):
         """bool: Check whether the type is a parametric type."""
-        return getattr(cls, "_parametric", False)
+        return getattr(cls, '_parametric', False)
 
     @property
     def concrete(cls):
         """bool: Check whether the parametric type is instantiated or not."""
-        if cls.parametric:
-            return getattr(cls, "_concrete", False)
-        else:
-            raise RuntimeError(
-                "Cannot check whether a non-parametric type is instantiated or not."
-            )
+        return getattr(cls, '_concrete', False)
 
     @property
     def type_parameter(cls):
         """object: Get the type parameter. Parametric type must be instantiated."""
-        if cls.concrete:
-            return cls._type_parameter
-        else:
-            raise RuntimeError(
-                "Cannot get the type parameter of non-instantiated parametric type."
-            )
+        if not cls.concrete:
+            raise ValueError(f"Type {cls} is not concrete and has no type parameter.")
+        return getattr(cls, '_type_parameter', None)
 
 
 def _default_le_type_par(
