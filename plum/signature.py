@@ -13,7 +13,7 @@ from .util import Comparable, Missing, TypeHint, multihash, repr_short, wrap_lam
 __all__ = ["Signature", "extract_signature", "append_default_args"]
 
 
-class Signature(Comparable):
+class Signature():
     """Signature.
 
     Args:
