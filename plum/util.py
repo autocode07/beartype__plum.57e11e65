@@ -100,17 +100,6 @@ class Comparable(metaclass=abc.ABCMeta):
     def __gt__(self, other):
         return self >= other and self != other
 
-    def is_comparable(self, other):
-        """Check whether this object is comparable with another one.
-
-        Args:
-            other (object): Object to check comparability with.
-
-        Returns:
-            Whether the object is comparable with `other`.
-        """
-        return self < other or self == other or self > other
-
 
 def wrap_lambda(f: Callable) -> Callable:
     """Wrap a callable in a lambda function.
