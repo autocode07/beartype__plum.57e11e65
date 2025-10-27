@@ -23,7 +23,7 @@ class Dispatcher:
         self.functions: Dict[str, Function] = {}
         self.classes: Dict[str, Dict[str, Function]] = {}
 
-    def __call__(self, method: Optional[T] = None, precedence: int = 0) -> T:
+    def __call__(self, method: Optional[T]=None, precedence: int=0) ->T:
         """Decorator to register for a particular signature.
 
         Args:
@@ -33,21 +33,15 @@ class Dispatcher:
             function: Decorator.
         """
         if method is None:
-            return lambda m: self(m, precedence=precedence)
-
-        # If `method` has overloads, assume that those overloads need to be registered
-        # and that `method` is not an implementation.
-        overloads = get_overloads(method)
-        if overloads:
-            for overload_method in overloads:
-                # All `f` returned by `self._add_method` are the same.
-                f = self._add_method(overload_method, None, precedence=precedence)
-            # We do not need to register `method`, because it is not an implementation.
-            return f
-
-        # The signature will be automatically derived from `method`, so we can safely
-        # set the signature argument to `None`.
-        return self._add_method(method, None, precedence=precedence)
+            # Return a decorator function for parameterized usage like @dispatch(precedence=10)
+            def decorator(method: T) -> T:
+                signatures = get_overloads(method)
+                return self._add_method(method, *signatures, precedence=precedence)
+            return decorator
+        else:
+            # Direct usage like @dispatch
+            signatures = get_overloads(method)
+            return self._add_method(method, *signatures, precedence=precedence)
 
     def multi(self, *signatures: Union[Signature, Tuple[TypeHint, ...]]) -> Callable:
         """Decorator to register multiple signatures at once.
