@@ -312,16 +312,16 @@ def type_parameter(x):
     Returns:
         object: Type parameter.
     """
-    if is_type(x):
-        t = x
-    else:
-        t = type(x)
-    if hasattr(t, "parametric"):
-        return t.type_parameter
-    raise ValueError(
-        f"`{x}` is not a concrete parametric type or an instance of a"
-        f" concrete parametric type."
-    )
+    # Check if x is a concrete parametric type (i.e., a class)
+    if is_concrete(x):
+        return x.type_parameter
+    
+    # Check if x is an instance of a concrete parametric type
+    if is_concrete(type(x)):
+        return type(x).type_parameter
+    
+    # If neither, raise an error
+    raise TypeError(f"Cannot get type parameter from {x!r}")
 
 
 def kind(SuperClass=object):
