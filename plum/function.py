@@ -366,13 +366,13 @@ class Function(metaclass=_FunctionMeta):
             # We need to check `c.__dict__` here instead of using `hasattr` since e.g.
             # `c.__le__` will return  even if `c` does not implement `__le__`!
             if self._f.__name__ in c.__dict__:
-                method = getattr(c, self._f.__name__)
-            else:
                 # For some reason, coverage fails to catch the `continue` below. Add
                 # the do-nothing `_ = None` fixes this.
                 # TODO: Remove this once coverage properly catches this.
                 _ = None
                 continue
+            else:
+                method = getattr(c, self._f.__name__)
 
             # Ignore abstract methods.
             if getattr(method, "__isabstractmethod__", False):
