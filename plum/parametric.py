@@ -120,11 +120,11 @@ def _default_le_type_par(
     p_left: Union[TypeHint, object], p_right: Union[TypeHint, object]
 ) -> bool:
     if is_type(p_left) and is_type(p_right):
+        return p_left == p_right
+    else:
         p_left = beartype.door.TypeHint(resolve_type_hint(p_left))
         p_right = beartype.door.TypeHint(resolve_type_hint(p_right))
         return p_left <= p_right
-    else:
-        return p_left == p_right
 
 
 class CovariantMeta(ParametricTypeMeta):
