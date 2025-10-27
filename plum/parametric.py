@@ -96,14 +96,10 @@ class ParametricTypeMeta(type):
         return getattr(cls, "_parametric", False)
 
     @property
+    @property
     def concrete(cls):
         """bool: Check whether the parametric type is instantiated or not."""
-        if cls.parametric:
-            return getattr(cls, "_concrete", False)
-        else:
-            raise RuntimeError(
-                "Cannot check whether a non-parametric type is instantiated or not."
-            )
+        return getattr(cls, "_concrete", False)
 
     @property
     def type_parameter(cls):
